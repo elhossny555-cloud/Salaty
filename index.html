@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d594b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="صلاتي">
+<link rel="manifest" href="manifest.webmanifest">
+<title>صلاتي | مواقيت الصلاة والأذكار</title>
+<style>
+:root{--green:#0d594b;--green2:#167965;--bg:#f3f7f5;--card:#fff;--ink:#17332d;--muted:#6d817b;--gold:#d6a84b;--line:#e3ece8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(145deg,#0b4c41,#16816b);color:white;padding:calc(20px + env(safe-area-inset-top)) 18px 24px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:23px;font-weight:800}.place{font-size:13px;opacity:.88;margin-top:4px}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:10px 14px;background:#eaf4f0;color:var(--green);font-weight:700;cursor:pointer}
+.header-btn{background:#ffffff20;color:white;border:1px solid #ffffff40}
+.date{margin-top:18px;font-size:14px;opacity:.9}
+.next{margin-top:18px;background:#ffffff18;border:1px solid #ffffff30;border-radius:18px;padding:16px}
+.next small{opacity:.85}.next-name{font-size:26px;font-weight:800;margin:4px 0}.count{font-size:19px;font-weight:700;color:#ffe5a5;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #183c3010}
+h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+.prayers{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.prayer{display:flex;justify-content:space-between;align-items:center;background:#f6faf8;padding:13px;border-radius:13px}
+.prayer.active{background:#e4f3ed;outline:1px solid #a8d6c5}.pname{font-weight:700}.ptime{font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+label{font-size:14px}.field{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dhikr{padding:13px 0;border-bottom:1px solid var(--line)}.dhikr:last-child{border:0}
+.dhikr-text{line-height:2.1;font-size:17px}.dhikr-meta{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
+.counter{background:#e8f4ef;color:var(--green);font-weight:800;min-width:76px}
+.qibla{font-size:30px;font-weight:800;color:var(--green)}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 25px}
+.switch{width:20px;height:20px;accent-color:var(--green)}
+@media(min-width:600px){.prayers{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">صلاتي</div><div class="place" id="place">جارٍ تحديد الموقع…</div></div><button class="header-btn" id="settingsBtn">الإعدادات ⚙</button></div>
+ <div class="date" id="dateLine">مواقيت الصلاة اليومية</div>
+ <div class="next"><small>الصلاة القادمة</small><div class="next-name" id="nextName">—</div><div class="count" id="countdown">--:--:--</div></div>
+</header>
+<main>
+ <section class="card">
+  <h2>مواقيت الصلاة</h2><div class="prayers" id="prayerList"></div>
+  <div class="actions"><button id="refreshBtn">تحديث الموقع والمواقيت</button><button id="notifyBtn">تفعيل التنبيهات</button></div>
+  <p class="muted" id="status">يتم حساب المواقيت محليًا وفق الإعدادات المختارة.</p>
+ </section>
+ <section class="card">
+  <h2>القبلة</h2><div class="qibla" id="qibla">—</div><div class="muted">درجة من الشمال الحقيقي باتجاه عقارب الساعة</div>
+ </section>
+ <section class="card" id="settings">
+  <h2>الإعدادات</h2>
+  <div class="row"><label for="method">طريقة حساب الفجر والعشاء</label></div>
+  <select class="field" id="method"><option value="egypt">الهيئة المصرية العامة للمساحة</option><option value="mwl">رابطة العالم الإسلامي</option><option value="umm">أم القرى</option><option value="isna">ISNA</option></select>
+  <div class="grid2" style="margin-top:10px">
+   <div><label for="asr">حساب العصر</label><select class="field" id="asr"><option value="1">شافعي / مالكي / حنبلي</option><option value="2">حنفي</option></select></div>
+   <div><label for="city">اسم المكان</label><input class="field" id="city" value="أبو رديس"></div>
+  </div>
+  <div class="grid2" style="margin-top:10px">
+   <div><label for="lat">خط العرض</label><input class="field" id="lat" type="number" step="0.0001" value="28.9"></div>
+   <div><label for="lon">خط الطول</label><input class="field" id="lon" type="number" step="0.0001" value="33.2"></div>
+  </div>
+  <p class="muted">يمكن استخدام زر تحديد الموقع للحصول على إحداثيات GPS الدقيقة. الإحداثيات الافتراضية تقريبية لأبو رديس ويجب التحقق منها.</p>
+  <div class="row"><label for="adhan">تنبيه صوتي عند دخول الصلاة (أثناء فتح التطبيق)</label><input class="switch" id="adhan" type="checkbox"></div>
+  <div class="row"><label for="audio">ملف الأذان من الجهاز</label><input id="audio" type="file" accept="audio/*" class="field"></div>
+  <div class="actions"><button id="saveBtn">حفظ الإعدادات</button><button id="gpsBtn">استخدام موقعي الحالي</button></div>
+ </section>
+ <section class="card">
+  <h2>الأذكار</h2><div class="muted">اضغط على العداد بعد كل مرة تقول فيها الذكر. يبدأ العداد من العدد المحدد.</div>
+  <div id="adhkar"></div>
+  <div class="actions"><button id="resetDhikr">إعادة ضبط العدادات</button></div>
+ </section>
+ <footer>صلاتي — المواقيت تقديرية وتُراجع مع التقويم/الجهة المحلية المعتمدة.</footer>
+</main>
+<audio id="adhanPlayer"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const prayerNames=[["الفجر","Fajr"],["الشروق","Sunrise"],["الظهر","Dhuhr"],["العصر","Asr"],["المغرب","Maghrib"],["العشاء","Isha"]];
+const methods={egypt:{fajr:19.5,isha:17.5},mwl:{fajr:18,isha:17},umm:{fajr:18.5,isha: "90min"},isna:{fajr:15,isha:15}};
+let cfg={method:"egypt",asr:1,city:"أبو رديس",lat:28.9,lon:33.2,adhan:false};
+let times=[],audioUrl=null,lastAlert="",dhikrCounts={};
+const adhkar=[
+["آية الكرسي","اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",1],
+["الإخلاص","قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",3],
+["الفلق","قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",3],
+["الناس","قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",3],
+["ذكر الصباح","أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",1],
+["دعاء الحياة والموت","اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",1],
+["سيد الاستغفار","اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",1],
+["بسم الله الذي لا يضر","بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",3],
+["رضيت بالله ربًا","رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",3],
+["سبحان الله وبحمده","سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",100],
+["أستغفر الله وأتوب إليه","أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",100],
+["الصلاة على النبي ﷺ","اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",10]
+];
+function load(){try{cfg={...cfg,...JSON.parse(localStorage.getItem("salahCfg")||"{}")};dhikrCounts=JSON.parse(localStorage.getItem("dhikrCounts")||"{}")}catch(e){}}
+function save(){localStorage.setItem("salahCfg",JSON.stringify(cfg));localStorage.setItem("dhikrCounts",JSON.stringify(dhikrCounts))}
+function rad(x){return x*Math.PI/180} function deg(x){return x*180/Math.PI}
+function norm(x){return (x%360+360)%360}
+function jd(date){return date.getTime()/86400000+2440587.5}
+function sunPosition(j){const d=j-2451545;const g=rad(norm(357.529+0.98560028*d));const q=norm(280.459+0.98564736*d);const L=rad(norm(q+1.915*Math.sin(g)+0.020*Math.sin(2*g)));const e=rad(23.439-0.00000036*d);const dec=Math.asin(Math.sin(e)*Math.sin(L));let ra=deg(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)))/15;ra=norm(ra*15)/15;let eq=(q/15 - ra)*60;return {dec,eq}}
+function hourAngle(angle,lat,dec){let v=(-Math.sin(rad(angle))-Math.sin(rad(lat))*Math.sin(dec))/(Math.cos(rad(lat))*Math.cos(dec));if(v<-1||v>1)return NaN;return deg(Math.acos(v))/15}
+function calcDay(date){
+ const p=methods[cfg.method]||methods.egypt, latitude=Number(cfg.lat),longitude=Number(cfg.lon);
+ const j=jd(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12))-longitude/360;
+ const s=sunPosition(j), noon=12-s.eq/60-longitude/15;
+ const fajr=noon-hourAngle(p.fajr,latitude,s.dec);
+ const sunrise=noon-hourAngle(0.833,latitude,s.dec);
+ const sunset=noon+hourAngle(0.833,latitude,s.dec);
+ const dhuhr=noon+2/60;
+ const asrAngle=deg(Math.atan(1/(Number(cfg.asr)+Math.tan(Math.abs(rad(latitude)-s.dec)))));
+ const asr=noon+hourAngle(-asrAngle,latitude,s.dec);
+ let isha=typeof p.isha==="number"?noon+hourAngle(p.isha,latitude,s.dec):sunset+1.5;
+ return [fajr,sunrise,dhuhr,asr,sunset,isha].map(x=>Number.isFinite(x)?x:NaN);
+}
+function dateAtMinutes(day,mins){let d=new Date(day);d.setHours(0,0,0,0);d.setMinutes(Math.round(mins*60));return d}
+function fmt(t){if(!Number.isFinite(t))return "غير متاح";let h=Math.floor(t),m=Math.round((t-h)*60);if(m===60){h++;m=0}h=(h+24)%24;return `${String(h%12||12).padStart(2,"0")}:${String(m).padStart(2,"0")} ${h<12?"ص":"م"}`}
+function bearing(){const lat1=rad(Number(cfg.lat)),lon1=rad(Number(cfg.lon)),lat2=rad(21.4225),lon2=rad(39.8262);return Math.round(norm(deg(Math.atan2(Math.sin(lon2-lon1),Math.cos(lat1)*Math.tan(lat2)-Math.sin(lat1)*Math.cos(lon2-lon1)))))}
+function render(){
+ const now=new Date();times=calcDay(now);$("place").textContent=cfg.city+" · "+Number(cfg.lat).toFixed(3)+", "+Number(cfg.lon).toFixed(3);
+ $("dateLine").textContent=new Intl.DateTimeFormat("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);
+ $("prayerList").innerHTML=prayerNames.map((p,i)=>`<div class="prayer" id="p${i}"><span class="pname">${p[0]}</span><span class="ptime">${fmt(times[i])}</span></div>`).join("");
+ $("qibla").textContent=bearing()+"°";
+ updateNext();
+}
+function updateNext(){
+ const now=new Date();let candidates=times.map((t,i)=>({t:dateAtMinutes(now,t),i})).filter(x=>Number.isFinite(times[x.i])&&x.t>now);
+ if(!candidates.length){const tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);const t=calcDay(tomorrow);candidates=t.map((v,i)=>({t:dateAtMinutes(tomorrow,v),i})).filter(x=>Number.isFinite(t[x.i]));}
+ candidates.sort((a,b)=>a.t-b.t);const n=candidates[0];if(!n)return;
+ $("nextName").textContent=prayerNames[n.i][0];const ms=n.t-now;const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);
+ $("countdown").textContent=[h,m,s].map(x=>String(x).padStart(2,"0")).join(":");
+ prayerNames.forEach((_,i)=>$("p"+i)?.classList.toggle("active",i===n.i));
+}
+function renderDhikr(){
+ $("adhkar").innerHTML=adhkar.map((d,i)=>{const left=Math.max(0,d[2]-(dhikrCounts[i]||0));return `<div class="dhikr"><strong>${d[0]}</strong><div class="dhikr-text">${d[1]}</div><div class="dhikr-meta"><span class="muted">المتبقي: ${left} من ${d[2]}</span><button class="counter" data-i="${i}">${left} / ${d[2]}</button></div></div>`}).join("");
+ $("adhkar").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{let i=+b.dataset.i;dhikrCounts[i]=Math.min(adhkar[i][2],(dhikrCounts[i]||0)+1);save();renderDhikr()}));
+}
+function readSettings(){ $("method").value=cfg.method;$("asr").value=cfg.asr;$("city").value=cfg.city;$("lat").value=cfg.lat;$("lon").value=cfg.lon;$("adhan").checked=!!cfg.adhan}
+function saveSettings(){cfg.method=$("method").value;cfg.asr=+$("asr").value;cfg.city=$("city").value.trim()||"موقعي";cfg.lat=+$("lat").value;cfg.lon=+$("lon").value;if(!Number.isFinite(cfg.lat)||Math.abs(cfg.lat)>90||!Number.isFinite(cfg.lon)||Math.abs(cfg.lon)>180){alert("تحقق من خط العرض والطول");return}cfg.adhan=$("adhan").checked;save();render();$("status").textContent="تم حفظ الإعدادات."}
+$("saveBtn").onclick=saveSettings;
+$("settingsBtn").onclick=()=>$("settings").scrollIntoView({behavior:"smooth"});
+$("refreshBtn").onclick=()=>{render();$("status").textContent="تم تحديث المواقيت."};
+$("gpsBtn").onclick=()=>{if(!navigator.geolocation){alert("تحديد الموقع غير مدعوم");return}navigator.geolocation.getCurrentPosition(pos=>{$("lat").value=pos.coords.latitude.toFixed(5);$("lon").value=pos.coords.longitude.toFixed(5);if(!$("city").value.trim())$("city").value="موقعي";saveSettings()},e=>alert("تعذر تحديد الموقع. اسمح للتطبيق بالوصول للموقع أو أدخل الإحداثيات يدويًا."),{enableHighAccuracy:true,timeout:15000})};
+$("audio").onchange=e=>{const f=e.target.files[0];if(f){if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);$("adhanPlayer").src=audioUrl}};
+$("notifyBtn").onclick=async()=>{if(!("Notification"in window)){alert("التنبيهات غير مدعومة في هذا المتصفح");return}const p=await Notification.requestPermission();$("status").textContent=p==="granted"?"تم السماح بالتنبيهات؛ تعمل أثناء تشغيل التطبيق، وقد يقيّد iOS التنبيهات في الخلفية.":"لم يتم السماح بالتنبيهات."};
+$("resetDhikr").onclick=()=>{if(confirm("إعادة ضبط جميع عدادات الأذكار؟")){dhikrCounts={};save();renderDhikr()}};
+function alerts(){if(!cfg.adhan)return;const now=new Date();const key=now.toDateString()+now.getHours()+":"+now.getMinutes();if(key===lastAlert)return;for(let i of [0,2,3,4,5]){if(Number.isFinite(times[i])&&Math.abs((now.getHours()*60+now.getMinutes())-Math.round(times[i]*60))<1){lastAlert=key;if(audioUrl){$("adhanPlayer").play().catch(()=>{})}if("Notification"in window&&Notification.permission==="granted")new Notification("حان الآن موعد صلاة "+prayerNames[i][0]);break}}}
+load();readSettings();render();renderDhikr();setInterval(()=>{updateNext();alerts()},1000);
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
